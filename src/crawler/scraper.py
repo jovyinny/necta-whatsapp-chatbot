@@ -1,7 +1,6 @@
 """Read NECTA result pages."""
 
 import re
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -39,7 +38,6 @@ PSLE_REGION_LINK = re.compile(r"(?:^|/)reg_\d+\.htm$", re.I)
 PSLE_DISTRICT_LINK = re.compile(r"(?:^|/)distr_\d+\.htm$", re.I)
 PSLE_SCHOOL_LINK = re.compile(r"(?:^|/)shl_(ps\d{7})\.htm$", re.I)
 PSLE_SCHOOL_NAME = re.compile(r"\s*-\s*PS\d{7}\s*$", re.I)
-PSLE_CRAWL_WORKERS = 2
 # Pages read by a crawl that later failed, so the next try resumes from there.
 _psle_pages: dict[str, list[tuple[str, str]]] = {}
 PSLE_GRADES = ["A", "B", "C", "D", "E"]
@@ -146,31 +144,20 @@ class NectaScraper:
                 if pattern.search(urlparse(target).path)
             ]
 
-        regions = matching(url, PSLE_REGION_LINK)
-        with ThreadPoolExecutor(max_workers=PSLE_CRAWL_WORKERS) as pool:
-            districts = [
-                (region, district, district_url)
-                for (region, _), links in zip(
-                    regions,
-                    pool.map(lambda r: matching(r[1], PSLE_DISTRICT_LINK), regions),
-                )
-                for district, district_url in links
-            ]
-            schools = list(
-                pool.map(lambda d: matching(d[2], PSLE_SCHOOL_LINK), districts)
-            )
+        # One page at a time, which leaves a connection free for people's lookups.
+        metadata = {}
+        for region, region_url in matching(url, PSLE_REGION_LINK):
+            for district, district_url in matching(region_url, PSLE_DISTRICT_LINK):
+                for name, target in matching(district_url, PSLE_SCHOOL_LINK):
+                    code = PSLE_SCHOOL_LINK.search(urlparse(target).path).group(1)
+                    metadata[code.upper()] = {
+                        "name": PSLE_SCHOOL_NAME.sub("", name),
+                        "url": target,
+                        "region": region,
+                        "district": district,
+                    }
         for page_url in read:
             _psle_pages.pop(page_url, None)
-        metadata = {}
-        for (region, district, _), links in zip(districts, schools):
-            for name, target in links:
-                code = PSLE_SCHOOL_LINK.search(urlparse(target).path).group(1)
-                metadata[code.upper()] = {
-                    "name": PSLE_SCHOOL_NAME.sub("", name),
-                    "url": target,
-                    "region": region,
-                    "district": district,
-                }
         if not metadata:
             raise ValueError("The results index has no recognized school links")
         return metadata

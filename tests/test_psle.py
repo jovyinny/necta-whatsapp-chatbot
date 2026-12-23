@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from src import lookups
 from src.crawler.client import PageUnchanged
 from src.crawler.scraper import NectaScraper
 from src.results_catalog import EXAMS, result_source
@@ -107,6 +108,36 @@ class PSLECrawlTests(unittest.TestCase):
             with self.assertRaises(PageUnchanged):
                 scraper._NectaScraper__create_metadata(BASE + "psle.htm", 1.0)
         self.assertEqual(fetch.call_count, 1)
+
+
+class LookupTests(unittest.TestCase):
+    def test_student_and_school_answers_name_the_school(self):
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch("src.crawler.scraper.cache_folder", Path(folder)),
+            patch.object(NectaScraper, "_NectaScraper__load_page", staticmethod(load)),
+        ):
+            answer = lookups.student_result("psle", 2026, "ps0101198", "0008")
+            self.assertEqual(
+                answer.school, ("PS0101198", "ACE PRIMARY SCHOOL", "ARUSHA", "ARUSHA")
+            )
+            self.assertEqual(answer.student.average_grade, "B")
+            summary = lookups.school_summary("psle", 2026, "PS0101198")
+            self.assertIsNone(summary.results.results)  # Never the candidates.
+            self.assertEqual(
+                summary.results.performance.overall_performance.centre_gpa, 246.7
+            )
+            self.assertEqual(
+                lookups.find_schools("psle", 2026, "ace primary arusha")[0].code,
+                "PS0101198",
+            )
+            for what, school, number in (
+                ("school", "PS9999999", "0001"),
+                ("candidate", "PS0101198", "0999"),
+            ):
+                with self.assertRaises(lookups.NotFound) as caught:
+                    lookups.student_result("psle", 2026, school, number)
+                self.assertEqual(caught.exception.what, what)
 
 
 class PSLESchoolResultsTests(unittest.TestCase):

@@ -20,13 +20,16 @@ It is one Docker image, so any host that runs images works. The host sets the po
 | `RESULTS_REFRESH_SECONDS` | 604800 | How old a saved page gets before NECTA is asked if it changed. |
 | `CRAWLER_USER_AGENT` | the bot's name | How the crawler names itself. Add a contact address if you can. |
 
-`python -m src.crawl` loads the school lists without starting the server.
+`python -m src.crawl` loads the school lists without starting the server. `python -m src.crawl --new`
+checks whether NECTA has published a year the bot does not know yet.
 
 ### Being a good guest on NECTA's site
 
 - At most 2 connections and 5 requests a second, all through `src/crawler/client.py`.
 - School lists are read once. A school's results are read only when someone asks for them, never in bulk.
 - A saved page is downloaded again only if NECTA says it changed.
+- `onlinesys.necta.go.tz` often takes 20 seconds or more to connect. The bot answers within 5 seconds
+  that it is still fetching, and one background fetch serves everyone who asked.
 - When NECTA answers "slow down", nothing is sent until the pause it asks for ends.
 
 ### Checks
