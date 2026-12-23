@@ -37,9 +37,9 @@ def get_http_client():
     with _client_lock:
         if _client is None or _client.is_closed:
             _client = httpx.Client(
-                # onlinesys can take over 20s to open a connection, then answers in
+                # onlinesys can take 20 to 60s to open a connection, then answers in
                 # milliseconds, so connections are few and kept open for reuse.
-                timeout=httpx.Timeout(37, connect=45),
+                timeout=httpx.Timeout(37, connect=75),
                 follow_redirects=True,
                 headers={"User-Agent": settings.CRAWLER_USER_AGENT},
                 limits=httpx.Limits(
