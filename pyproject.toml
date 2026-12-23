@@ -1,0 +1,29 @@
+[project]
+name = "necta-whatsapp-chatbot"
+version = "1.0.0"
+description = "NECTA results chatbot for the web and WhatsApp"
+requires-python = ">=3.11.5"
+dependencies = [
+    "beautifulsoup4>=4.13,<5",
+    "fastapi>=0.115",
+    "httpx>=0.28,<1",
+    "pydantic>=2.12,<3",
+    "pydantic-settings>=2.10,<3",
+    "redis>=5.0,<8.0",
+    "uvicorn>=0.35,<1",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = ["ruff>=0.14,<1"]
+
+[tool.ruff]
+target-version = "py311"
+# The old bot stays as it is until it is removed.
+extend-exclude = ["main.py", "utils.py", "Database"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B905"]

@@ -1,4 +1,59 @@
-# Sarufi Necta chatbot
+# NECTA results chatbot
+
+> **Being rebuilt.** The new bot lives in `src/` and has its own crawler. The bot described under
+> [Getting started](#getting-started) still runs from `main.py` until the new one replaces it.
+
+## The new server
+
+```bash
+docker compose up --build        # http://localhost:8000/health
+```
+
+It is one Docker image, so any host that runs images works. The host sets the port through `PORT`.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `SARUFI_SIGNING_SECRET` | none | The bot's webhook secret in Sarufi, 32 characters or more. Without it `/bot` answers nobody. |
+| `REDIS_URL` | none | Shared cache. Without it, saved files in `DATA_DIR` are used. |
+| `DATA_DIR` | `/data` in the image | Where pages already read are kept. Mount a disk here if the host has one. |
+| `CACHE_TTL_SECONDS` | 86400 | How long Redis keeps an entry. |
+| `RESULTS_REFRESH_SECONDS` | 604800 | How old a saved page gets before NECTA is asked if it changed. |
+
+Missing school lists are loaded at start, in the background. `python -m src.crawl` loads them
+without starting the server, and `python -m src.crawl --new` checks whether NECTA has published a year the bot does not know yet.
+
+### Connecting it to Sarufi
+
+1. Run the image somewhere with a public https address.
+2. In `Sarufi-data/flow.json`, replace `https://REPLACE-WITH-YOUR-SERVER` with that address, then
+   import the file as the chatbot's flow.
+3. Copy the chatbot's webhook secret into `SARUFI_SIGNING_SECRET`.
+4. For the web widget, use the greeting and buttons in `Sarufi-data/widget-config.json`.
+
+The flow has one step: it sends each message to `POST /bot` and shows the buttons and lists that come
+back. WhatsApp and the widget therefore behave the same, and the conversation lives in `src/bot/`:
+`texts.py` holds every sentence in Swahili and English, `steps.py` decides what comes next.
+
+### Being a good guest on NECTA's site
+
+- At most 2 connections and 5 requests a second, all through `src/crawler/client.py`.
+- School lists are read once. A school's results are read only when someone asks for them, never in bulk.
+- A saved page is downloaded again only if NECTA says it changed.
+- `onlinesys.necta.go.tz` often takes 20 seconds or more to connect. The bot answers within 5 seconds
+  that it is still fetching, and one background fetch serves everyone who asked.
+- When NECTA answers "slow down", nothing is sent until the pause it asks for ends.
+
+### Checks
+
+```bash
+uv sync --locked
+uv run ruff format --check . && uv run ruff check .
+uv run python -m unittest discover -s tests
+```
+
+New release years are added by hand in `src/results_catalog.py`, after opening the link.
+
+# The current bot
 
 This is implementation of [Necta API](https://github.com/vincent-laizer/NECTA-API) by [Vicent](https://github.com/vincent-laizer) using [Sarufi heyoo blueprint](https://github.com/Neurotech-HQ/sarufi-heyoo-blueprint). The blueprint illustrates clearly on how to use it with either of your favourite webhook provider, ngrok or replit.
 
