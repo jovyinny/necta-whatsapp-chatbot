@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     CACHE_TTL_SECONDS: int = Field(default=86400, ge=1)
     # Saved results older than this are checked with NECTA again, in the background.
     RESULTS_REFRESH_SECONDS: int = Field(default=604800, ge=3600)
+    # The bot's webhook secret in Sarufi. Messages not signed with it are refused.
+    SARUFI_SIGNING_SECRET: str | None = None
 
 
 settings = Settings()

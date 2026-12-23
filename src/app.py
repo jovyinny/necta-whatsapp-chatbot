@@ -5,6 +5,7 @@ from threading import Thread
 
 from fastapi import FastAPI
 
+from src.bot.routes import router
 from src.cache.service import CacheService
 from src.crawl import warm_indexes
 from src.crawler.client import close_http_client
@@ -29,6 +30,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="NECTA chatbot", lifespan=lifespan)
+app.include_router(router)
 
 
 @app.get("/health")

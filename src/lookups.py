@@ -135,7 +135,9 @@ def student_result(exam: str, year: int, school: str, candidate: str) -> Student
     return within(("student", exam, year, school.upper(), candidate), work)
 
 
-def school_summary(exam: str, year: int, school: str) -> SchoolAnswer:
+def school_summary(
+    exam: str, year: int, school: str, seconds: float | None = None
+) -> SchoolAnswer:
     """How a school did, without its candidates."""
 
     def work():
@@ -150,7 +152,7 @@ def school_summary(exam: str, year: int, school: str) -> SchoolAnswer:
             raise NotFound("school")
         return SchoolAnswer(_school(scraper, year, school), results)
 
-    return within(("school", exam, year, school.upper()), work)
+    return within(("school", exam, year, school.upper()), work, seconds)
 
 
 def _school(scraper: NectaScraper, year: int, code: str) -> School:

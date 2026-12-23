@@ -5,6 +5,7 @@ services:
       - "${HOST_PORT:-8000}:8000"
     environment:
       REDIS_URL: redis://cache:6379/0
+      SARUFI_SIGNING_SECRET: ${SARUFI_SIGNING_SECRET:-}
     depends_on:
       cache:
         condition: service_healthy
