@@ -40,7 +40,13 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build -t necta-chatbot .
+      # Without a network, starting it cannot reach NECTA.
       - name: Start it on the port a host would choose
         run: |
-          docker run -d --name bot -e PORT=9000 -e WARM_INDEXES=false -p 9000:9000 necta-chatbot
-          curl --fail --retry 20 --retry-delay 1 --retry-all-errors http://localhost:9000/health
+          docker run -d --name bot --network none -e PORT=9000 necta-chatbot
+          for attempt in $(seq 20); do
+            docker exec bot python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:9000/health')" && exit 0
+            sleep 1
+          done
+          docker logs bot
+          exit 1

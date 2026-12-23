@@ -15,13 +15,11 @@ It is one Docker image, so any host that runs images works. The host sets the po
 |---|---|---|
 | `REDIS_URL` | none | Shared cache. Without it, saved files in `DATA_DIR` are used. |
 | `DATA_DIR` | `/data` in the image | Where pages already read are kept. Mount a disk here if the host has one. |
-| `WARM_INDEXES` | `true` in the image | Load missing school lists at start, so no visitor waits for them. |
 | `CACHE_TTL_SECONDS` | 86400 | How long Redis keeps an entry. |
 | `RESULTS_REFRESH_SECONDS` | 604800 | How old a saved page gets before NECTA is asked if it changed. |
-| `CRAWLER_USER_AGENT` | the bot's name | How the crawler names itself. Add a contact address if you can. |
 
-`python -m src.crawl` loads the school lists without starting the server. `python -m src.crawl --new`
-checks whether NECTA has published a year the bot does not know yet.
+Missing school lists are loaded at start, in the background. `python -m src.crawl` loads them
+without starting the server, and `python -m src.crawl --new` checks whether NECTA has published a year the bot does not know yet.
 
 ### Being a good guest on NECTA's site
 

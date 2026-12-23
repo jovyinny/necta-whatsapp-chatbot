@@ -6,8 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
     PATH="/app/.venv/bin:$PATH" \
-    DATA_DIR=/data \
-    WARM_INDEXES=true
+    DATA_DIR=/data
 
 WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./

@@ -8,8 +8,8 @@ from urllib.parse import urlparse
 import httpx
 
 from src.logger import logger
-from src.settings import settings
 
+USER_AGENT = "necta-whatsapp-chatbot/1.0 (results lookup)"
 MAX_PARALLEL = 2
 MIN_GAP_SECONDS = 0.2
 RETRY_WAITS = (1, 3)
@@ -41,7 +41,7 @@ def get_http_client():
                 # answers in milliseconds, so connections are few and reused.
                 timeout=httpx.Timeout(37, connect=75),
                 follow_redirects=True,
-                headers={"User-Agent": settings.CRAWLER_USER_AGENT},
+                headers={"User-Agent": USER_AGENT},
                 limits=httpx.Limits(
                     max_connections=MAX_PARALLEL,
                     max_keepalive_connections=MAX_PARALLEL,

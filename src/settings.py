@@ -16,9 +16,6 @@ class Settings(BaseSettings):
     CACHE_TTL_SECONDS: int = Field(default=86400, ge=1)
     # Saved results older than this are checked with NECTA again, in the background.
     RESULTS_REFRESH_SECONDS: int = Field(default=604800, ge=3600)
-    # Load missing school indexes when the app starts, so no visitor waits for them.
-    WARM_INDEXES: bool = False
-    CRAWLER_USER_AGENT: str = "necta-whatsapp-chatbot/1.0 (results lookup)"
 
 
 settings = Settings()

@@ -18,8 +18,8 @@ async def lifespan(app):
     result_cache.service = CacheService.from_url(settings.REDIS_URL)
     result_cache.ttl = settings.CACHE_TTL_SECONDS
     result_cache.refresh_after = settings.RESULTS_REFRESH_SECONDS
-    if settings.WARM_INDEXES:
-        Thread(target=warm_indexes, name="warm-indexes", daemon=True).start()
+    # Only lists not saved yet are read, so no visitor waits for them.
+    Thread(target=warm_indexes, name="warm-indexes", daemon=True).start()
     try:
         yield
     finally:
