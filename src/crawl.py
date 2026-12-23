@@ -1,14 +1,19 @@
-"""Load school indexes ahead of visitors: python -m src.crawl"""
+"""Load school indexes ahead of visitors: python -m src.crawl
+
+Add --new to only check whether NECTA has published a year the catalog lacks.
+"""
 
 import sys
 import time
 
+import httpx
+
 from src.cache.service import CacheService
-from src.crawler.client import close_http_client
+from src.crawler.client import close_http_client, fetch_page
 from src.crawler.result_cache import result_cache
 from src.crawler.scraper import NectaScraper
 from src.logger import logger
-from src.results_catalog import EXAMS
+from src.results_catalog import EXAMS, HOSTS, release_url
 from src.settings import settings
 
 ROUNDS = 3
@@ -43,7 +48,27 @@ def warm_indexes() -> int:
     return len(failed)
 
 
+def find_new_releases() -> list[str]:
+    """Links that opened for the year after each exam's newest. A person adds them."""
+    found = []
+    for exam, release in EXAMS.items():
+        for host in HOSTS:
+            url = release_url(host, exam, max(release["years"]) + 1)
+            try:
+                fetch_page(url)
+            except httpx.HTTPError as error:
+                logger.info("Not published at %s: %s", url, type(error).__name__)
+            else:
+                logger.warning("New release, check and add to the catalog: %s", url)
+                found.append(url)
+    return found
+
+
 if __name__ == "__main__":
+    if "--new" in sys.argv[1:]:
+        find_new_releases()
+        close_http_client()
+        sys.exit()
     result_cache.service = CacheService.from_url(settings.REDIS_URL)
     result_cache.ttl = settings.CACHE_TTL_SECONDS
     try:
