@@ -1,8 +1,5 @@
 # NECTA results chatbot
 
-> **Being rebuilt.** The new bot lives in `src/` and has its own crawler. The bot described under
-> [Getting started](#getting-started) still runs from `main.py` until the new one replaces it.
-
 ## The new server
 
 ```bash
