@@ -1,4 +1,45 @@
-# Sarufi Necta chatbot
+# NECTA results chatbot
+
+> **Being rebuilt.** The new bot lives in `src/` and has its own crawler. The bot described under
+> [Getting started](#getting-started) still runs from `main.py` until the new one replaces it.
+
+## The new server
+
+```bash
+docker compose up --build        # http://localhost:8000/health
+```
+
+It is one Docker image, so any host that runs images works. The host sets the port through `PORT`.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `REDIS_URL` | none | Shared cache. Without it, saved files in `DATA_DIR` are used. |
+| `DATA_DIR` | `/data` in the image | Where pages already read are kept. Mount a disk here if the host has one. |
+| `WARM_INDEXES` | `true` in the image | Load missing school lists at start, so no visitor waits for them. |
+| `CACHE_TTL_SECONDS` | 86400 | How long Redis keeps an entry. |
+| `RESULTS_REFRESH_SECONDS` | 604800 | How old a saved page gets before NECTA is asked if it changed. |
+| `CRAWLER_USER_AGENT` | the bot's name | How the crawler names itself. Add a contact address if you can. |
+
+`python -m src.crawl` loads the school lists without starting the server.
+
+### Being a good guest on NECTA's site
+
+- At most 2 connections and 5 requests a second, all through `src/crawler/client.py`.
+- School lists are read once. A school's results are read only when someone asks for them, never in bulk.
+- A saved page is downloaded again only if NECTA says it changed.
+- When NECTA answers "slow down", nothing is sent until the pause it asks for ends.
+
+### Checks
+
+```bash
+uv sync --locked
+uv run ruff format --check . && uv run ruff check .
+uv run python -m unittest discover -s tests
+```
+
+New release years are added by hand in `src/results_catalog.py`, after opening the link.
+
+# The current bot
 
 This is implementation of [Necta API](https://github.com/vincent-laizer/NECTA-API) by [Vicent](https://github.com/vincent-laizer) using [Sarufi heyoo blueprint](https://github.com/Neurotech-HQ/sarufi-heyoo-blueprint). The blueprint illustrates clearly on how to use it with either of your favourite webhook provider, ngrok or replit.
 
