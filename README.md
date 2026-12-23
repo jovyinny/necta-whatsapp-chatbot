@@ -13,6 +13,7 @@ It is one Docker image, so any host that runs images works. The host sets the po
 
 | Setting | Default | What it does |
 |---|---|---|
+| `SARUFI_SIGNING_SECRET` | none | The bot's webhook secret in Sarufi, 32 characters or more. Without it `/bot` answers nobody. |
 | `REDIS_URL` | none | Shared cache. Without it, saved files in `DATA_DIR` are used. |
 | `DATA_DIR` | `/data` in the image | Where pages already read are kept. Mount a disk here if the host has one. |
 | `CACHE_TTL_SECONDS` | 86400 | How long Redis keeps an entry. |
@@ -20,6 +21,18 @@ It is one Docker image, so any host that runs images works. The host sets the po
 
 Missing school lists are loaded at start, in the background. `python -m src.crawl` loads them
 without starting the server, and `python -m src.crawl --new` checks whether NECTA has published a year the bot does not know yet.
+
+### Connecting it to Sarufi
+
+1. Run the image somewhere with a public https address.
+2. In `Sarufi-data/flow.json`, replace `https://REPLACE-WITH-YOUR-SERVER` with that address, then
+   import the file as the chatbot's flow.
+3. Copy the chatbot's webhook secret into `SARUFI_SIGNING_SECRET`.
+4. For the web widget, use the greeting and buttons in `Sarufi-data/widget-config.json`.
+
+The flow has one step: it sends each message to `POST /bot` and shows the buttons and lists that come
+back. WhatsApp and the widget therefore behave the same, and the conversation lives in `src/bot/`:
+`texts.py` holds every sentence in Swahili and English, `steps.py` decides what comes next.
 
 ### Being a good guest on NECTA's site
 

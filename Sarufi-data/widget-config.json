@@ -1,0 +1,23 @@
+{
+  "greeting_message": "Karibu! Angalia matokeo ya NECTA hapa. / Check NECTA results here.",
+  "intro_messages": [
+    {
+      "type": "buttons",
+      "text": "Chagua huduma, au andika namba ya mtahiniwa.",
+      "buttons": [
+        {
+          "id": "result",
+          "title": "Matokeo"
+        },
+        {
+          "id": "school",
+          "title": "Ufaulu wa shule"
+        },
+        {
+          "id": "compare",
+          "title": "Linganisha shule"
+        }
+      ]
+    }
+  ]
+}

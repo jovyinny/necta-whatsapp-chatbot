@@ -1,0 +1,52 @@
+{
+  "version": "1.0",
+  "name": "necta_matokeo",
+  "initial_state": "bot",
+  "fallback_state": "error_handler",
+  "states": [
+    {
+      "name": "bot",
+      "type": "ENTRY",
+      "disable_nlu": true,
+      "transitions": {
+        "default": "bot"
+      },
+      "actions": [
+        {
+          "type": "API_CALL",
+          "url": "https://REPLACE-WITH-YOUR-SERVER/bot",
+          "method": "POST",
+          "save_to": {
+            "reply": "$.messages",
+            "chat": "$.chat"
+          },
+          "failure_transition": "error_handler"
+        },
+        {
+          "type": "SEND_RESPONSE",
+          "source": "{{variables.reply}}",
+          "allowed_types": [
+            "text",
+            "buttons",
+            "list"
+          ],
+          "failure_transition": "error_handler"
+        }
+      ]
+    },
+    {
+      "name": "error_handler",
+      "type": "FALLBACK",
+      "disable_nlu": true,
+      "transitions": {
+        "default": "bot"
+      },
+      "actions": [
+        {
+          "type": "SEND_MESSAGE",
+          "text": "Samahani, kuna tatizo upande wetu. Tafadhali andika tena baada ya muda mfupi.\n\nSorry, something went wrong on our side. Please try again shortly."
+        }
+      ]
+    }
+  ]
+}
